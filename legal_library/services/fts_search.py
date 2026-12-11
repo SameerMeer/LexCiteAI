@@ -1,5 +1,12 @@
 
 from django.db import connection, transaction
+from django.contrib.postgres.search import (
+    SearchVector,
+    SearchQuery,
+    SearchRank,
+    SearchHeadline,
+)
+from django.db.models import F
 import re
 
 
@@ -29,7 +36,27 @@ SYNONYMS = {
 }
 
 
+# ============================================================
+# 1. DATABASE BACKEND
+# ============================================================
+
+def is_sqlite():
+    return connection.vendor == "sqlite"
+
+
+def is_postgresql():
+    return connection.vendor == "postgresql"
+
+
+# ============================================================
+# 2. SQLITE FTS5 TABLE
+# ============================================================
+
 def create_fts_table():
+
+    if not is_sqlite():
+        return
+
     with connection.cursor() as cursor:
         cursor.execute("""
             CREATE VIRTUAL TABLE IF NOT EXISTS legal_sections_fts
@@ -43,12 +70,27 @@ def create_fts_table():
         """)
 
 
+# ============================================================
+# 3. REBUILD SEARCH INDEX
+# ============================================================
+
 def rebuild_fts_index():
     """
-    Rebuild the complete FTS5 index from LegalSection records.
+    Rebuild the SQLite FTS5 index.
+
+    PostgreSQL performs full-text search directly against
+    LegalSection records, so it does not need this FTS5 table.
     """
 
     from legal_library.models import LegalSection
+
+    if is_postgresql():
+        return LegalSection.objects.count()
+
+    if not is_sqlite():
+        raise NotImplementedError(
+            f"Unsupported database backend: {connection.vendor}"
+        )
 
     create_fts_table()
 
@@ -85,18 +127,27 @@ def rebuild_fts_index():
 
 def schedule_fts_rebuild():
     """
-    Schedule one FTS5 rebuild after the current transaction commits.
+    Schedule index synchronization after the current
+    database transaction commits.
     """
 
     transaction.on_commit(rebuild_fts_index)
 
 
+# ============================================================
+# 4. QUERY NORMALIZATION
+# ============================================================
+
 def build_fts_query(query):
     """
-    Convert natural-language questions into a focused FTS5 query.
+    Convert natural-language questions into SQLite FTS5 syntax.
     """
 
-    terms = re.findall(r"\w+", query.lower(), flags=re.UNICODE)
+    terms = re.findall(
+        r"\w+",
+        query.lower(),
+        flags=re.UNICODE
+    )
 
     processed_terms = []
 
@@ -106,6 +157,7 @@ def build_fts_query(query):
             continue
 
         if term in SYNONYMS:
+
             alternatives = [term] + SYNONYMS[term]
 
             expression = "(" + " OR ".join(
@@ -123,9 +175,54 @@ def build_fts_query(query):
     return " AND ".join(processed_terms)
 
 
-def execute_fts_search(fts_query, limit):
+def build_postgres_query(query):
     """
-    Execute a prepared FTS5 query.
+    Convert natural-language questions into PostgreSQL
+    tsquery syntax.
+
+    AND is used between meaningful terms.
+    Synonyms are grouped using OR.
+    """
+
+    terms = re.findall(
+        r"\w+",
+        query.lower(),
+        flags=re.UNICODE
+    )
+
+    processed_terms = []
+
+    for term in terms:
+
+        if term in STOP_WORDS:
+            continue
+
+        if term in SYNONYMS:
+
+            alternatives = [term] + SYNONYMS[term]
+
+            expression = "(" + " | ".join(
+                alternatives
+            ) + ")"
+
+            processed_terms.append(expression)
+
+        else:
+            processed_terms.append(term)
+
+    if not processed_terms:
+        return ""
+
+    return " & ".join(processed_terms)
+
+
+# ============================================================
+# 5. SQLITE FTS5 SEARCH
+# ============================================================
+
+def execute_sqlite_search(fts_query, limit):
+    """
+    Execute a prepared SQLite FTS5 query.
     """
 
     with connection.cursor() as cursor:
@@ -154,25 +251,131 @@ def execute_fts_search(fts_query, limit):
         return cursor.fetchall()
 
 
-def search_legal_sections(query, limit=20):
+# ============================================================
+# 6. POSTGRESQL FULL-TEXT SEARCH
+# ============================================================
+
+def execute_postgresql_search(fts_query, limit):
     """
-    Search legal sections using normalized FTS5 queries.
+    Execute PostgreSQL full-text search.
+
+    Uses:
+    - SearchVector for searchable document content.
+    - SearchQuery for query processing.
+    - SearchRank for relevance ranking.
+    - SearchHeadline for highlighted snippets.
     """
 
-    create_fts_table()
+    from legal_library.models import LegalSection
+
+    search_query = SearchQuery(
+        fts_query,
+        search_type="raw",
+        config="english"
+    )
+
+    search_vector = SearchVector(
+        "section_number",
+        "heading",
+        "full_text",
+        config="english"
+    )
+
+    results = (
+        LegalSection.objects
+        .annotate(
+            search_vector=search_vector
+        )
+        .annotate(
+            rank=SearchRank(
+                F("search_vector"),
+                search_query
+            )
+        )
+        .annotate(
+            snippet=SearchHeadline(
+                "full_text",
+                search_query,
+                config="english",
+                start_sel="<mark>",
+                stop_sel="</mark>",
+                max_words=40,
+                min_words=15,
+            )
+        )
+        .filter(
+            search_vector=search_query
+        )
+        .order_by("-rank")
+        .values_list(
+            "id",
+            "section_number",
+            "heading",
+            "snippet"
+        )[:limit]
+    )
+
+    return list(results)
+
+
+# ============================================================
+# 7. UNIFIED SEARCH INTERFACE
+# ============================================================
+
+def search_legal_sections(query, limit=20):
+    """
+    Search legal sections using the active database backend.
+
+    SQLite:
+        FTS5 keyword search.
+
+    PostgreSQL:
+        PostgreSQL full-text search.
+
+    Both return:
+        (section_id, section_number, heading, snippet)
+    """
 
     if not query or not query.strip():
         return []
 
-    fts_query = build_fts_query(query)
-
-    if not fts_query:
+    if limit <= 0:
         return []
 
     try:
-        return execute_fts_search(fts_query, limit)
+
+        if is_sqlite():
+
+            create_fts_table()
+
+            fts_query = build_fts_query(query)
+
+            if not fts_query:
+                return []
+
+            return execute_sqlite_search(
+                fts_query,
+                limit
+            )
+
+        elif is_postgresql():
+
+            fts_query = build_postgres_query(query)
+
+            if not fts_query:
+                return []
+
+            return execute_postgresql_search(
+                fts_query,
+                limit
+            )
+
+        else:
+
+            raise NotImplementedError(
+                f"Unsupported database backend: {connection.vendor}"
+            )
 
     except Exception:
-        # Do not silently convert database or programming errors
-        # into successful empty search results.
+        # Do not silently hide database or programming errors.
         raise
