@@ -1,0 +1,386 @@
+
+{% extends "legal_library/base.html" %}
+
+{% block title %}Ask Legal AI | LexCiteAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ask-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .breadcrumb {
+        margin-bottom: 22px;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .breadcrumb a {
+        color: #2563eb;
+        text-decoration: none;
+    }
+
+    .hero {
+        padding: 32px;
+        margin-bottom: 24px;
+        border-radius: 18px;
+        background: linear-gradient(125deg, #0f172a, #1e3a8a);
+        color: white;
+    }
+
+    .hero-label {
+        display: inline-block;
+        padding: 6px 12px;
+        margin-bottom: 14px;
+        border-radius: 20px;
+        background: rgba(96, 165, 250, 0.18);
+        color: #bfdbfe;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+    }
+
+    .hero h1 {
+        margin: 0 0 12px;
+        color: #ffffff;
+        font-size: clamp(27px, 4vw, 36px);
+        line-height: 1.25;
+    }
+
+    .hero p {
+        max-width: 680px;
+        margin: 0;
+        color: #dbeafe;
+        line-height: 1.7;
+    }
+
+    .panel {
+        padding: 28px;
+        margin-bottom: 22px;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel h2 {
+        margin: 0 0 10px;
+        color: #0f172a;
+        font-size: 21px;
+    }
+
+    .panel-description {
+        margin: 0 0 20px;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .question-label {
+        display: block;
+        margin-bottom: 9px;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .question-input {
+        display: block;
+        width: 100%;
+        min-height: 145px;
+        padding: 15px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #1e293b;
+        font-family: inherit;
+        font-size: 15px;
+        line-height: 1.7;
+        resize: vertical;
+    }
+
+    .question-input:focus {
+        outline: 3px solid rgba(37, 99, 235, 0.13);
+        border-color: #2563eb;
+    }
+
+    .form-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 17px;
+    }
+
+    .char-limit {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .submit-btn {
+        padding: 12px 22px;
+        border: 0;
+        border-radius: 9px;
+        background: #2563eb;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .submit-btn:hover {
+        background: #1d4ed8;
+    }
+
+    .notice {
+        margin: 18px 0 0;
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .error-box {
+        padding: 16px 18px;
+        margin-bottom: 22px;
+        border: 1px solid #fecaca;
+        border-radius: 10px;
+        background: #fef2f2;
+        color: #991b1b;
+    }
+
+    .answer-box {
+        padding: 22px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #1e293b;
+        font-size: 15px;
+        line-height: 1.9;
+        overflow-wrap: anywhere;
+    }
+
+    .validation-note {
+        padding: 12px 15px;
+        margin-top: 17px;
+        border-radius: 9px;
+        background: #eff6ff;
+        color: #1e40af;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .source-item {
+        padding: 17px;
+        margin-top: 13px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #ffffff;
+    }
+
+    .source-item a {
+        color: #1d4ed8;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .source-item a:hover {
+        text-decoration: underline;
+    }
+
+    .source-item p {
+        margin: 7px 0;
+        color: #334155;
+        line-height: 1.6;
+    }
+
+    .source-item small {
+        color: #64748b;
+    }
+
+    .matches-note {
+        margin-bottom: 15px;
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .bottom-link {
+        display: inline-block;
+        margin: 4px 0 20px;
+        color: #2563eb;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    @media (max-width: 600px) {
+        .hero,
+        .panel {
+            padding: 21px;
+        }
+
+        .form-footer {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .submit-btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="ask-container">
+
+    <nav class="breadcrumb">
+        <a href="{% url 'document_list' %}">Legal Library</a>
+        <span> / Ask Legal AI</span>
+    </nav>
+
+    <section class="hero">
+        <span class="hero-label">AI Legal Research</span>
+
+        <h1>Ask Legal AI</h1>
+
+        <p>
+            Ask questions about the Indian IT Act, 2000,
+            DPDP Act, 2023 and DPDP Rules, 2025.
+            Get answers grounded in retrieved legal provisions
+            with verified source references.
+        </p>
+    </section>
+
+    <section class="panel">
+
+        <h2>Ask a legal question</h2>
+
+        <p class="panel-description">
+            Enter your question below to search the legal knowledge base.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label class="question-label" for="question">
+                Your question
+            </label>
+
+            <textarea
+                id="question"
+                class="question-input"
+                name="question"
+                maxlength="1000"
+                placeholder="Example: What are the responsibilities of a Data Fiduciary under the DPDP Act?"
+                required
+            >{{ question }}</textarea>
+
+            <div class="form-footer">
+                <span class="char-limit">
+                    Maximum 1000 characters
+                </span>
+
+                <button class="submit-btn" type="submit">
+                    Ask Legal AI →
+                </button>
+            </div>
+        </form>
+
+        <p class="notice">
+            Answers are generated using a local AI model and retrieved
+            legal provisions. Always verify important legal matters
+            against the original legislation.
+        </p>
+
+    </section>
+
+    {% if error_message %}
+        <div class="error-box">
+            <strong>Unable to process your question</strong>
+            <p>{{ error_message }}</p>
+        </div>
+    {% endif %}
+
+    {% if result %}
+
+        <section class="panel">
+
+            <h2>AI-generated answer</h2>
+
+            <div class="answer-box">
+                {{ result.answer|linebreaksbr }}
+            </div>
+
+            {% if result.success %}
+                <div class="validation-note">
+                    Sources passed the application's citation and
+                    evidence validation checks.
+                </div>
+            {% else %}
+                <div class="validation-note">
+                    The assistant could not provide a verified legal answer.
+                    Treat the response as a refusal, not as legal guidance.
+                </div>
+            {% endif %}
+
+        </section>
+
+        {% if sources %}
+            <section class="panel">
+
+                <h2>Verified source provisions</h2>
+
+                <p class="panel-description">
+                    Legal provisions linked to the generated answer.
+                </p>
+
+                {% for source in sources %}
+                    <div class="source-item">
+
+                        <a href="{{ source.url }}">
+                            {{ source.citation }}
+                        </a>
+
+                        <p>{{ source.heading }}</p>
+
+                        <small>{{ source.act }}</small>
+
+                    </div>
+                {% endfor %}
+
+            </section>
+        {% endif %}
+
+        {% if result.closest_matches %}
+            <section class="panel">
+
+                <h2>Closest retrieval matches</h2>
+
+                <p class="matches-note">
+                    These are retrieval matches, not necessarily
+                    supporting evidence for the answer.
+                </p>
+
+                {% for match in result.closest_matches %}
+                    <div class="source-item">
+                        <strong>{{ match.act }}</strong>
+                        <p>Section {{ match.section_number }}</p>
+                    </div>
+                {% endfor %}
+
+            </section>
+        {% endif %}
+
+    {% endif %}
+
+    <a class="bottom-link" href="{% url 'document_list' %}">
+        ← Return to Legal Library
+    </a>
+
+</div>
+
+{% endblock %}

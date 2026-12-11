@@ -1,0 +1,360 @@
+
+{% extends "legal_library/base.html" %}
+{% load custom_filters %}
+
+{% block title %}{{ document.short_name }} | LexCiteAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .breadcrumb {
+        margin-bottom: 22px;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .breadcrumb a {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .document-header {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 26px;
+        margin-bottom: 25px;
+    }
+
+    .document-header h1 {
+        color: #172554;
+        margin: 0 0 8px;
+        font-size: clamp(24px, 4vw, 32px);
+    }
+
+    .subtitle {
+        color: #64748b;
+        margin: 0 0 22px;
+    }
+
+    .document-meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+    }
+
+    .meta-item {
+        background: #f8fafc;
+        padding: 14px;
+        border-radius: 9px;
+    }
+
+    .meta-label {
+        display: block;
+        font-size: 12px;
+        color: #64748b;
+        margin-bottom: 4px;
+    }
+
+    .meta-value {
+        font-weight: 650;
+        color: #1e293b;
+        font-size: 14px;
+    }
+
+    .section-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+    }
+
+    .section-toolbar h2 {
+        margin: 0;
+        color: #172554;
+        font-size: 22px;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 10px;
+        margin: 18px 0;
+        flex-wrap: wrap;
+    }
+
+    .search-input {
+        flex: 1;
+        min-width: 220px;
+        padding: 12px 15px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font: inherit;
+        background: white;
+    }
+
+    .search-input:focus {
+        outline: 2px solid #bfdbfe;
+        border-color: #2563eb;
+    }
+
+    .search-button {
+        padding: 12px 22px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .search-button:hover {
+        background: #1d4ed8;
+    }
+
+    .result-info {
+        color: #64748b;
+        font-size: 14px;
+        margin: 12px 0 20px;
+    }
+
+    .section-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 15px;
+    }
+
+    .section-card h3 {
+        margin: 0 0 13px;
+        font-size: 17px;
+        line-height: 1.5;
+    }
+
+    .section-title-link {
+        color: #1e40af;
+        text-decoration: none;
+    }
+
+    .section-title-link:hover {
+        color: #2563eb;
+        text-decoration: underline;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: #dcfce7;
+        color: #166534;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .omitted {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .section-text {
+        color: #475569;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        margin: 17px 0;
+    }
+
+    .search-snippet {
+        background: #eff6ff;
+        border-left: 4px solid #2563eb;
+        padding: 14px 16px;
+        margin: 17px 0;
+        border-radius: 7px;
+        color: #334155;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .search-snippet strong {
+        display: block;
+        color: #1e40af;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .search-snippet mark {
+        background: #fde68a;
+        color: #78350f;
+        padding: 2px 3px;
+        border-radius: 3px;
+    }
+
+    .pdf-pages {
+        color: #94a3b8;
+        font-size: 12px;
+        border-top: 1px solid #f1f5f9;
+        padding-top: 12px;
+    }
+
+    .empty-state {
+        background: white;
+        border: 1px dashed #cbd5e1;
+        padding: 35px;
+        border-radius: 12px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    @media (max-width: 600px) {
+        .document-header,
+        .section-card {
+            padding: 17px;
+        }
+
+        .search-input {
+            width: 100%;
+        }
+
+        .search-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb">
+    <a href="{% url 'document_list' %}">Legal Library</a>
+    / {{ document.short_name }}
+</div>
+
+<section class="document-header">
+
+    <h1>{{ document.title }}</h1>
+
+    <p class="subtitle">
+        {{ document.short_name }} · {{ document.year }}
+    </p>
+
+    <div class="document-meta">
+
+        <div class="meta-item">
+            <span class="meta-label">Publisher</span>
+            <span class="meta-value">{{ document.source_publisher }}</span>
+        </div>
+
+        <div class="meta-item">
+            <span class="meta-label">Document Type</span>
+            <span class="meta-value">{{ document.get_document_type_display }}</span>
+        </div>
+
+        <div class="meta-item">
+            <span class="meta-label">Version</span>
+            <span class="meta-value">{{ document.version_label }}</span>
+        </div>
+
+        <div class="meta-item">
+            <span class="meta-label">Total Sections</span>
+            <span class="meta-value">{{ total_sections }}</span>
+        </div>
+
+    </div>
+
+</section>
+
+<div class="section-toolbar">
+    <h2>Legal Sections</h2>
+</div>
+
+<form method="GET" class="search-form">
+
+    <input
+        type="text"
+        name="q"
+        class="search-input"
+        placeholder="Search section number, heading or legal text..."
+        value="{{ search_query }}"
+    >
+
+    <button type="submit" class="search-button">
+        Search Sections
+    </button>
+
+    {% if search_query %}
+        <a href="{% url 'document_detail' document.id %}"
+           class="btn btn-secondary">
+            Clear Search
+        </a>
+    {% endif %}
+
+</form>
+
+{% if search_query %}
+    <p class="result-info">
+        Found <strong>{{ sections|length }}</strong>
+        matching section(s) for
+        "<strong>{{ search_query }}</strong>"
+    </p>
+{% else %}
+    <p class="result-info">
+        Showing all {{ total_sections }} sections.
+    </p>
+{% endif %}
+
+{% for section in sections %}
+
+    <article class="section-card">
+
+        <h3>
+            <a
+                href="{% url 'section_detail' document.id section.id %}"
+                class="section-title-link"
+            >
+                Section {{ section.section_number }} –
+                {{ section.heading }}
+            </a>
+        </h3>
+
+        {% if section.is_omitted %}
+            <span class="status-badge omitted">Omitted</span>
+        {% else %}
+            <span class="status-badge">Active in source document</span>
+        {% endif %}
+
+        {% if search_query %}
+            {% with snippet=search_snippets|get_item:section.id %}
+                {% if snippet %}
+                    <div class="search-snippet">
+                        <strong>Matching text</strong>
+                        {{ snippet }}
+                    </div>
+                {% endif %}
+            {% endwith %}
+        {% endif %}
+
+        <p class="section-text">{{ section.full_text }}</p>
+
+        <div class="pdf-pages">
+            PDF Pages: {{ section.page_start }}–{{ section.page_end }}
+        </div>
+
+    </article>
+
+{% empty %}
+
+    <div class="empty-state">
+        {% if search_query %}
+            <h3>No matching sections found</h3>
+            <p>Try another section number or keyword.</p>
+        {% else %}
+            <h3>No legal sections available</h3>
+        {% endif %}
+    </div>
+
+{% endfor %}
+
+{% endblock %}

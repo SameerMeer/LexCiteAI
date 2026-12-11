@@ -1,0 +1,10 @@
+Django>=5.2,<7.0
+python-dotenv>=1.0
+PyMuPDF>=1.24
+numpy>=1.26
+faiss-cpu>=1.8
+sentence-transformers>=3.0
+scikit-learn>=1.5
+transformers>=4.40
+requests>=2.31
+groq

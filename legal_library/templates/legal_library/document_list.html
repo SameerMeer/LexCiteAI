@@ -1,0 +1,191 @@
+
+{% extends "legal_library/base.html" %}
+
+{% block title %}Legal Library | LexCiteAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        background: linear-gradient(120deg, #172554, #1d4ed8);
+        color: white;
+        padding: 38px;
+        border-radius: 18px;
+        margin-bottom: 32px;
+    }
+
+    .hero h1 {
+        font-size: clamp(27px, 4vw, 38px);
+        margin: 0 0 10px;
+    }
+
+    .hero p {
+        color: #dbeafe;
+        max-width: 650px;
+        margin: 0 0 22px;
+    }
+
+    .hero .btn {
+        background: white;
+        color: #1d4ed8;
+    }
+
+    .hero .btn:hover {
+        background: #dbeafe;
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .section-heading h2 {
+        margin: 0;
+        color: #172554;
+        font-size: 22px;
+    }
+
+    .document-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px;
+    }
+
+    .document-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 23px;
+        display: flex;
+        flex-direction: column;
+        min-height: 225px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .document-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .document-type {
+        display: inline-block;
+        width: fit-content;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: #dbeafe;
+        color: #1e40af;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 14px;
+    }
+
+    .document-card h3 {
+        margin: 0 0 8px;
+        color: #172554;
+        font-size: 19px;
+    }
+
+    .document-card p {
+        color: #64748b;
+        font-size: 14px;
+        margin: 4px 0;
+    }
+
+    .document-meta {
+        margin-top: auto;
+        padding-top: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .section-count {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .empty-state {
+        background: white;
+        border: 1px dashed #cbd5e1;
+        border-radius: 14px;
+        padding: 35px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    @media (max-width: 600px) {
+        .hero {
+            padding: 25px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <h1>Indian Legal Research, Simplified.</h1>
+    <p>
+        Explore Indian legislation, search legal provisions,
+        and ask questions using an evidence-verified AI assistant.
+    </p>
+
+    <a href="{% url 'ask_legal_question' %}" class="btn">
+        Ask Legal AI →
+    </a>
+</section>
+
+<div class="section-heading">
+    <h2>Available Legal Documents</h2>
+    <span class="section-count">{{ documents|length }} documents</span>
+</div>
+
+<div class="document-grid">
+
+    {% for document in documents %}
+
+        <article class="document-card">
+
+            <span class="document-type">
+                {{ document.get_document_type_display }}
+            </span>
+
+            <h3>{{ document.title }}</h3>
+
+            <p>
+                <strong>{{ document.short_name }}</strong>
+                {% if document.year %} · {{ document.year }}{% endif %}
+            </p>
+
+            <p>
+                Publisher: {{ document.source_publisher }}
+            </p>
+
+            <div class="document-meta">
+                <span class="section-count">
+                    {{ document.sections.count }} sections
+                </span>
+
+                <a href="{% url 'document_detail' document.id %}"
+                   class="btn">
+                    Explore →
+                </a>
+            </div>
+
+        </article>
+
+    {% empty %}
+
+        <div class="empty-state">
+            <h3>No legal documents available</h3>
+            <p>Documents will appear here once added to the library.</p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

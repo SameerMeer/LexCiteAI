@@ -1,0 +1,238 @@
+
+{% extends "legal_library/base.html" %}
+
+{% block title %}Section {{ section.section_number }} | {{ document.short_name }} | LexCiteAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .breadcrumb {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        align-items: center;
+        margin-bottom: 26px;
+        color: var(--text-muted, #94a3b8);
+        font-size: 14px;
+    }
+
+    .breadcrumb a {
+        color: var(--accent, #60a5fa);
+        text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+
+    .section-header {
+        padding: 30px;
+        margin-bottom: 24px;
+        border: 1px solid var(--border, #263449);
+        border-radius: 18px;
+        background: var(--card-bg, #111c2e);
+    }
+
+    .section-label {
+        display: inline-block;
+        padding: 6px 12px;
+        margin-bottom: 16px;
+        border-radius: 20px;
+        background: rgba(96, 165, 250, 0.12);
+        color: #60a5fa;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+
+    .section-header h1 {
+        margin: 0 0 12px;
+        font-size: clamp(26px, 4vw, 36px);
+        line-height: 1.3;
+    }
+
+    .section-heading {
+        margin: 0 0 20px;
+        color: var(--text-muted, #a7b3c5);
+        font-size: 18px;
+        line-height: 1.6;
+    }
+
+    .metadata {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 22px;
+    }
+
+    .metadata-item {
+        padding: 10px 14px;
+        border: 1px solid var(--border, #263449);
+        border-radius: 10px;
+        color: var(--text-muted, #a7b3c5);
+        font-size: 13px;
+    }
+
+    .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .status-active {
+        background: rgba(34, 197, 94, 0.12);
+        color: #4ade80;
+    }
+
+    .status-omitted {
+        background: rgba(245, 158, 11, 0.12);
+        color: #fbbf24;
+    }
+
+    .content-card {
+        padding: 28px;
+        border: 1px solid var(--border, #263449);
+        border-radius: 18px;
+        background: var(--card-bg, #111c2e);
+    }
+
+    .content-card h2 {
+        margin: 0 0 22px;
+        font-size: 20px;
+    }
+
+    .legal-text {
+        margin: 0;
+        color: var(--text-color, #e2e8f0);
+        font-family: inherit;
+        font-size: 15px;
+        line-height: 1.9;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .page-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border, #263449);
+        color: var(--text-muted, #94a3b8);
+        font-size: 13px;
+    }
+
+    .bottom-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    @media (max-width: 600px) {
+        .section-header,
+        .content-card {
+            padding: 20px;
+        }
+
+        .metadata {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'document_list' %}">Legal Library</a>
+    <span>›</span>
+    <a href="{% url 'document_detail' document.id %}">
+        {{ document.short_name }}
+    </a>
+    <span>›</span>
+    <span>Section {{ section.section_number }}</span>
+</nav>
+
+<section class="section-header">
+
+    <span class="section-label">{{ document.short_name }}</span>
+
+    <h1>Section {{ section.section_number }}</h1>
+
+    <p class="section-heading">
+        {{ section.heading }}
+    </p>
+
+    {% if section.is_omitted %}
+        <span class="status status-omitted">
+            Omitted provision
+        </span>
+    {% else %}
+        <span class="status status-active">
+            Active provision
+        </span>
+    {% endif %}
+
+    <div class="metadata">
+        <div class="metadata-item">
+            <strong>Document:</strong> {{ document.title }}
+        </div>
+
+        <div class="metadata-item">
+            <strong>Section:</strong> {{ section.section_number }}
+        </div>
+
+        {% if section.page_start %}
+        <div class="metadata-item">
+            <strong>PDF Page:</strong>
+            {{ section.page_start }}
+            {% if section.page_end and section.page_end != section.page_start %}
+                – {{ section.page_end }}
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+</section>
+
+<section class="content-card">
+
+    <h2>Full Legal Text</h2>
+
+    <pre class="legal-text">{{ section.full_text }}</pre>
+
+    <div class="page-info">
+        <span>
+            <strong>Source:</strong> {{ document.short_name }}
+        </span>
+
+        {% if section.page_start %}
+        <span>
+            <strong>PDF Pages:</strong>
+            {{ section.page_start }} – {{ section.page_end }}
+        </span>
+        {% endif %}
+    </div>
+
+</section>
+
+<div class="bottom-actions">
+
+    <a href="{% url 'document_detail' document.id %}"
+       class="btn btn-secondary">
+        ← Back to {{ document.short_name }}
+    </a>
+
+    <a href="{% url 'ask_legal_question' %}"
+       class="btn">
+        Ask Legal AI
+    </a>
+
+</div>
+
+{% endblock %}
