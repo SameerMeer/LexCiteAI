@@ -1,0 +1,35 @@
+﻿services:
+  - type: web
+    name: lexciteai-web
+    runtime: python
+    plan: 0.5c-512mb
+    region: singapore
+    buildCommand: "bash build.sh"
+    preDeployCommand: "python manage.py migrate"
+    startCommand: "gunicorn config.wsgi:application"
+    healthCheckPath: "/library/"
+    disk:
+      name: lexciteai-media
+      mountPath: /opt/render/project/src/media
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.7"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lexciteai-db
+          property: connectionString
+
+databases:
+  - name: lexciteai-db
+    plan: 0.1c-256mb
+    region: singapore
+    databaseName: lexciteai
+    user: lexciteai
+    diskSizeGB: 5
