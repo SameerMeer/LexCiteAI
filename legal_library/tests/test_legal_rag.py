@@ -329,3 +329,53 @@ class LegalRAGTests(SimpleTestCase):
             "keyword_retrieval",
         )
         answer_mock.assert_not_called()
+
+    def test_multiple_keyword_sections_are_passed_to_answer_generation(self):
+        second_section = SimpleNamespace(
+            id=6,
+            document_id=1,
+            document=self.section.document,
+            section_number="5",
+            heading="Legal recognition of digital signatures",
+            full_text="Test legal text for Section 5."
+        )
+
+        question = "Explain electronic records and digital signatures."
+
+        retrieval_results = [
+            {
+                "section": self.section,
+                "score": 0.95,
+                "retrieval_sources": ["keyword", "semantic"]
+            },
+            {
+                "section": second_section,
+                "score": 0.85,
+                "retrieval_sources": ["keyword"]
+            }
+        ]
+
+        expected_response = {
+            "success": True,
+            "refused": False,
+            "answer": "Test verified answer.",
+            "sources": []
+        }
+
+        with (
+            patch(
+                "legal_library.services.legal_rag.hybrid_search",
+                return_value=retrieval_results
+            ),
+            patch(
+                "legal_library.services.legal_rag.answer_legal_question",
+                return_value=expected_response
+            ) as answer_mock
+        ):
+            result = answer_question_with_retrieval(question, top_k=5)
+
+        answer_mock.assert_called_once_with(
+            question,
+            [self.section, second_section]
+        )
+        self.assertTrue(result["success"])

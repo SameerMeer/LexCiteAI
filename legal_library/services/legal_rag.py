@@ -340,7 +340,7 @@ def answer_question_with_retrieval(question, top_k=5):
     # 6. Use keyword-matched sections as evidence candidates
     sections = [
         item["section"]
-        for item in keyword_results[:1]
+        for item in keyword_results[:top_k]
     ]
 
     # 7. Generate and verify answer

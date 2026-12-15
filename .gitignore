@@ -47,3 +47,8 @@ ranking_experiments.py
 repair_dpdp.py
 run_unsupported_eval.py
 inspect_semantic_data.py
+
+# Local archive and unused placeholder files
+LexCiteAI-v1.0.0.zip
+legal_library/services/check_pdf_parser.py
+legal_library/tests_placeholder.py

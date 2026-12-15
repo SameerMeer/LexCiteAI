@@ -77,7 +77,7 @@ def evaluate_retrieval(top_k=5):
 
 
 def evaluate_unsupported():
-    """Check whether unsupported questions are refused."""
+    """Evaluate refusals separately from successful answers and errors."""
 
     results = []
 
@@ -85,15 +85,24 @@ def evaluate_unsupported():
         try:
             response = answer_question_with_retrieval(question)
 
+            if response.get("success") is True:
+                status = "answered"
+            elif response.get("refused") is True:
+                status = "refused"
+            else:
+                status = "error"
+
             results.append({
                 "question": question,
-                "refused": not response.get("success", False),
+                "status": status,
+                "refused": status == "refused",
                 "reason": response.get("reason", ""),
             })
 
         except Exception as exc:
             results.append({
                 "question": question,
+                "status": "error",
                 "refused": False,
                 "reason": str(exc),
             })
