@@ -1,8 +1,8 @@
-\# LexCiteAI
+# LexCiteAI
 
 
 
-\*\*AI-Powered Legal Research Assistant for Indian IT and Data Protection Law\*\*
+**AI-Powered Legal Research Assistant for Indian IT and Data Protection Law**
 
 
 
@@ -14,7 +14,7 @@ It combines keyword search, semantic search, LLM-based answer generation and cit
 
 
 
-\## 1. Project Overview
+## 1. Project Overview
 
 
 
@@ -22,39 +22,39 @@ LexCiteAI currently focuses on:
 
 
 
-\- Information Technology Act, 2000
+- Information Technology Act, 2000
 
-\- Digital Personal Data Protection Act, 2023
+- Digital Personal Data Protection Act, 2023
 
-\- Digital Personal Data Protection Rules, 2025
-
-
-
-\### Key Features
+- Digital Personal Data Protection Rules, 2025
 
 
 
-\- \*\*Legal document library:\*\* Store and browse legal documents and extracted sections.
-
-\- \*\*PDF parsing:\*\* Extract section numbers, headings and legal text from uploaded PDFs.
-
-\- \*\*Hybrid retrieval:\*\* Combine SQLite FTS5 keyword search with FAISS semantic search.
-
-\- \*\*Semantic embeddings:\*\* Use Sentence Transformers with `all-MiniLM-L6-v2`.
-
-\- \*\*AI answer generation:\*\* Generate answers using the Groq API and `openai/gpt-oss-120b`.
-
-\- \*\*Citation validation:\*\* Check generated citations against available legal provisions.
-
-\- \*\*Evidence verification:\*\* Validate answer claims against retrieved legal text.
-
-\- \*\*Unsupported-question handling:\*\* Refuse to provide an answer when sufficient supporting evidence is unavailable.
-
-\- \*\*Source references:\*\* Display relevant legal sections for verification.
+### Key Features
 
 
 
-\## 2. Technology Stack
+- **Legal document library:** Store and browse legal documents and extracted sections.
+
+- **PDF parsing:** Extract section numbers, headings and legal text from uploaded PDFs.
+
+- **Hybrid retrieval:** Combine SQLite FTS5 keyword search with FAISS semantic search.
+
+- **Semantic embeddings:** Use Sentence Transformers with `all-MiniLM-L6-v2`.
+
+- **AI answer generation:** Generate answers using the Groq API and `openai/gpt-oss-120b`.
+
+- **Citation validation:** Check generated citations against available legal provisions.
+
+- **Evidence verification:** Validate answer claims against retrieved legal text.
+
+- **Unsupported-question handling:** Refuse to provide an answer when sufficient supporting evidence is unavailable.
+
+- **Source references:** Display relevant legal sections for verification.
+
+
+
+## 2. Technology Stack
 
 
 
@@ -82,7 +82,7 @@ LexCiteAI currently focuses on:
 
 
 
-\## 3. Project Structure
+## 3. Project Structure
 
 
 
@@ -90,73 +90,73 @@ LexCiteAI currently focuses on:
 
 LexCiteAI/
 
-│
+â”‚
 
-├── accounts/
+â”œâ”€â”€ accounts/
 
-├── ai\_engine/
+â”œâ”€â”€ ai_engine/
 
-├── config/
+â”œâ”€â”€ config/
 
-├── evaluation/
+â”œâ”€â”€ evaluation/
 
-├── legal\_library/
+â”œâ”€â”€ legal_library/
 
-│   ├── migrations/
+â”‚   â”œâ”€â”€ migrations/
 
-│   ├── services/
+â”‚   â”œâ”€â”€ services/
 
-│   │   ├── citation\_validator.py
+â”‚   â”‚   â”œâ”€â”€ citation_validator.py
 
-│   │   ├── evidence\_verifier.py
+â”‚   â”‚   â”œâ”€â”€ evidence_verifier.py
 
-│   │   ├── fts\_search.py
+â”‚   â”‚   â”œâ”€â”€ fts_search.py
 
-│   │   ├── hybrid\_search.py
+â”‚   â”‚   â”œâ”€â”€ hybrid_search.py
 
-│   │   ├── legal\_rag.py
+â”‚   â”‚   â”œâ”€â”€ legal_rag.py
 
-│   │   ├── ollama\_service.py
+â”‚   â”‚   â”œâ”€â”€ ollama_service.py
 
-│   │   ├── pdf\_parser.py
+â”‚   â”‚   â”œâ”€â”€ pdf_parser.py
 
-│   │   └── semantic\_search.py
+â”‚   â”‚   â””â”€â”€ semantic_search.py
 
-│   ├── templates/
+â”‚   â”œâ”€â”€ templates/
 
-│   └── tests/
+â”‚   â””â”€â”€ tests/
 
-├── reports/
+â”œâ”€â”€ reports/
 
-├── research/
+â”œâ”€â”€ research/
 
-├── retrieval/
+â”œâ”€â”€ retrieval/
 
-├── scripts/
+â”œâ”€â”€ scripts/
 
-├── manage.py
+â”œâ”€â”€ manage.py
 
-├── requirements.txt
+â”œâ”€â”€ requirements.txt
 
-└── .gitignore
+â””â”€â”€ .gitignore
 
 ```
 
 
 
-\## 4. Requirements
+## 4. Requirements
 
 
 
-\- Python 3.13 recommended
+- Python 3.13 recommended
 
-\- pip
+- pip
 
-\- Git
+- Git
 
-\- Groq API key
+- Groq API key
 
-\- Internet connection for installing dependencies and accessing the Groq API
+- Internet connection for installing dependencies and accessing the Groq API
 
 
 
@@ -164,11 +164,11 @@ The application uses SQLite, so a separate database server is not required.
 
 
 
-\## 5. Installation
+## 5. Installation
 
 
 
-\### Step 1: Clone the repository
+### Step 1: Clone the repository
 
 
 
@@ -182,11 +182,11 @@ cd LexCiteAI
 
 
 
-\### Step 2: Create a virtual environment
+### Step 2: Create a virtual environment
 
 
 
-\*\*Windows PowerShell:\*\*
+**Windows PowerShell:**
 
 
 
@@ -200,7 +200,7 @@ python -m venv venv
 
 
 
-\### Step 3: Install dependencies
+### Step 3: Install dependencies
 
 
 
@@ -214,7 +214,7 @@ pip install -r requirements.txt
 
 
 
-\### Step 4: Configure environment variables
+### Step 4: Configure environment variables
 
 
 
@@ -224,11 +224,11 @@ Create a `.env` file in the project root directory.
 
 ```env
 
-DJANGO\_SECRET\_KEY=your\_django\_secret\_key
+DJANGO_SECRET_KEY=your_django_secret_key
 
-DJANGO\_DEBUG=True
+DJANGO_DEBUG=True
 
-GROQ\_API\_KEY=your\_groq\_api\_key
+GROQ_API_KEY=your_groq_api_key
 
 ```
 
@@ -240,7 +240,7 @@ Generate a Django secret key using:
 
 ```powershell
 
-python -c "from django.core.management.utils import get\_random\_secret\_key; print(get\_random\_secret\_key())"
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 
 ```
 
@@ -250,11 +250,11 @@ Replace the example values with your own credentials.
 
 
 
-\*\*Important:\*\* Never upload the `.env` file or expose API keys publicly.
+**Important:** Never upload the `.env` file or expose API keys publicly.
 
 
 
-\### Step 5: Apply database migrations
+### Step 5: Apply database migrations
 
 
 
@@ -266,7 +266,7 @@ python manage.py migrate
 
 
 
-\### Step 6: Create an administrator account
+### Step 6: Create an administrator account
 
 
 
@@ -282,7 +282,7 @@ Follow the prompts to create your login credentials.
 
 
 
-\### Step 7: Start the application
+### Step 7: Start the application
 
 
 
@@ -310,7 +310,7 @@ http://127.0.0.1:8000/admin/
 
 
 
-\## 6. Legal Document Setup
+## 6. Legal Document Setup
 
 
 
@@ -358,15 +358,15 @@ Run:
 
 ```python
 
-from legal\_library.services.importer import import\_legal\_document
+from legal_library.services.importer import import_legal_document
 
 
 
-import\_legal\_document("IT Act")
+import_legal_document("IT Act")
 
-import\_legal\_document("DPDP Act")
+import_legal_document("DPDP Act")
 
-import\_legal\_document("DPDP Rules")
+import_legal_document("DPDP Rules")
 
 ```
 
@@ -388,7 +388,7 @@ The import process extracts legal sections and synchronizes the keyword search i
 
 
 
-\## 7. Using LexCiteAI
+## 7. Using LexCiteAI
 
 
 
@@ -420,7 +420,7 @@ The system retrieves relevant provisions, generates an answer and checks its cit
 
 
 
-\## 8. Testing
+## 8. Testing
 
 
 
@@ -430,7 +430,7 @@ Run the complete legal-library test suite:
 
 ```bash
 
-python manage.py test legal\_library.tests
+python manage.py test legal_library.tests
 
 ```
 
@@ -452,7 +452,7 @@ python manage.py check
 
 
 
-\## 9. Current Limitations and Future Improvements
+## 9. Current Limitations and Future Improvements
 
 
 
@@ -460,15 +460,15 @@ LexCiteAI is a working development-stage project. The following improvements rem
 
 
 
-\- Complete saved research threads and matter-based organization.
+- Complete saved research threads and matter-based organization.
 
-\- Complete the bundled 40-question evaluation dashboard and reporting.
+- Complete the bundled 40-question evaluation dashboard and reporting.
 
-\- Add more comprehensive clean-machine installation testing.
+- Add more comprehensive clean-machine installation testing.
 
-\- Improve packaging and deployment for production environments.
+- Improve packaging and deployment for production environments.
 
-\- Expand testing across additional legal documents and question types.
+- Expand testing across additional legal documents and question types.
 
 
 
@@ -476,47 +476,47 @@ The current application should be used as a legal research aid, not as a substit
 
 
 
-\## 10. Security Notes
+## 10. Security Notes
 
 
 
-\- Store API keys in environment variables.
+- Store API keys in environment variables.
 
-\- Do not commit `.env`, database files or private documents.
+- Do not commit `.env`, database files or private documents.
 
-\- Use a secure Django secret key.
+- Use a secure Django secret key.
 
-\- Disable debug mode and configure production security settings before deployment.
+- Disable debug mode and configure production security settings before deployment.
 
-\- Restrict access to uploaded legal documents where required.
-
-
-
-\## 11. Project Links
+- Restrict access to uploaded legal documents where required.
 
 
 
-\*\*GitHub Repository:\*\*  
+## 11. Project Links
+
+
+
+**GitHub Repository:**
 
 https://github.com/SameerMeer/LexCiteAI
 
 
 
-\*\*Developer:\*\* Sameer Meer
+**Developer:** Sameer Meer
 
 
 
-\*\*Project:\*\* Cited Legal Research Assistant for Indian IT and Data Protection Law
+**Project:** Cited Legal Research Assistant for Indian IT and Data Protection Law
 
 
 
-\*\*Version:\*\* 1.0.0
+**Version:** 1.0.0
 
 
 
-\---
+---
 
 
 
-\*Developed as part of the Cehpoint AI Engineering Intern (LLM Agents \& Tool Use) five-day practical project.\*
+*Developed as part of the Cehpoint AI Engineering Intern (LLM Agents \& Tool Use) five-day practical project.*
 
